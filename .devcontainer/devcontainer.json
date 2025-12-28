@@ -1,0 +1,53 @@
+{
+	"name": "C# (.NET)",
+	"image": "mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm",
+	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+	"features": {
+		"ghcr.io/devcontainers/features/node:1": {
+			"version": "lts"
+		}
+	},
+	"containerUser": "vscode",
+	"containerEnv": {
+		"HOME": "/home/vscode"
+	},
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"omnisharp.enableRoslynAnalyzers": true,
+				"omnisharp.enableEditorConfigSupport": true,
+				"dotnet.defaultSolution": "minimal-api.sln",
+				"editor.formatOnSave": true,
+				"[csharp]": {
+					"editor.defaultFormatter": "ms-dotnettools.csharp"
+				}
+			},
+			"extensions": [
+				"ms-dotnettools.csharp",
+				"ms-dotnettools.csdevkit",
+				"github.copilot",
+				"github.copilot-chat",
+				"humao.rest-client",
+				"editorconfig.editorconfig"
+			]
+		}
+	},
+	// "postCreateCommand": "bash .devcontainer/init-scripts.sh",
+	"postStartCommand": "echo '📦 Restaurando paquetes NuGet...' && dotnet restore && echo '✅ Paquetes restaurados'",
+	"postAttachCommand": "echo '✅ Dev Container conectado'",
+	"forwardPorts": [
+		5148,
+		7116
+	],
+	"portsAttributes": {
+		"5148": {
+			"label": "HTTP API",
+			"onAutoForward": "notify"
+		},
+		"7116": {
+			"label": "HTTPS API",
+			"onAutoForward": "notify"
+		}
+	},
+	"remoteUser": "vscode"
+}

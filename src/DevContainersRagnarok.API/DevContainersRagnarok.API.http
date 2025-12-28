@@ -1,0 +1,151 @@
+@DevContainersRagnarok_API_HostAddress = http://localhost:5148
+
+### ==================== CRUD ENDPOINTS ====================
+
+### GET - Obtener todos los personajes
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters
+Accept: application/json
+
+###
+
+### GET - Obtener personaje por ID (ejemplo: ID 1 - Lu Bu)
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/1
+Accept: application/json
+
+###
+
+### POST - Crear un nuevo personaje
+POST {{DevContainersRagnarok_API_HostAddress}}/api/characters
+Content-Type: application/json
+
+{
+  "name": "Buddha",
+  "side": "Human",
+  "mythology": "Buddhist",
+  "title": "The Enlightened One",
+  "round": 6,
+  "description": "El iluminado que traicionó a los dioses",
+  "powerLevel": 96,
+  "isWinner": true,
+  "weaponOrAbility": "Future Vision"
+}
+
+###
+
+### PUT - Actualizar un personaje (ejemplo: actualizar Lu Bu)
+PUT {{DevContainersRagnarok_API_HostAddress}}/api/characters/1
+Content-Type: application/json
+
+{
+  "name": "Lu Bu",
+  "side": "Human",
+  "mythology": "Chinese",
+  "title": "The Flying General - Updated",
+  "round": 1,
+  "description": "El guerrero más fuerte de los Tres Reinos - Actualizado",
+  "powerLevel": 96,
+  "isWinner": false,
+  "weaponOrAbility": "Sky Piercer"
+}
+
+###
+
+### DELETE - Eliminar un personaje (ejemplo: ID 16)
+DELETE {{DevContainersRagnarok_API_HostAddress}}/api/characters/16
+Accept: application/json
+
+###
+
+### ==================== CONSULTAS ESPECIALIZADAS ====================
+
+### GET - Obtener personajes por bando: Humanos
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/side/human
+Accept: application/json
+
+###
+
+### GET - Obtener personajes por bando: Dioses
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/side/god
+Accept: application/json
+
+###
+
+### GET - Obtener personajes por mitología: Greek
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/mythology/greek
+Accept: application/json
+
+###
+
+### GET - Obtener personajes por mitología: Norse
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/mythology/norse
+Accept: application/json
+
+###
+
+### GET - Obtener personajes por mitología: Japanese
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/mythology/japanese
+Accept: application/json
+
+###
+
+### GET - Obtener personajes de la ronda 1
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/round/1
+Accept: application/json
+
+###
+
+### GET - Obtener personajes de la ronda 3
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/round/3
+Accept: application/json
+
+###
+
+### GET - Obtener solo los ganadores
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/winners
+Accept: application/json
+
+###
+
+### GET - Obtener personajes con poder mínimo de 95
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/power/95
+Accept: application/json
+
+###
+
+### GET - Obtener personajes con poder mínimo de 90
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/power/90
+Accept: application/json
+
+###
+
+### GET - Buscar personajes por nombre: "Thor"
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/search/thor
+Accept: application/json
+
+###
+
+### GET - Buscar personajes por nombre: "Zeus"
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/search/zeus
+Accept: application/json
+
+###
+
+### GET - Buscar personajes por nombre parcial: "ko"
+GET {{DevContainersRagnarok_API_HostAddress}}/api/characters/search/ko
+Accept: application/json
+
+###
+
+### ==================== ESTADÍSTICAS Y UTILIDADES ====================
+
+### GET - Obtener estadísticas del Ragnarok
+GET {{DevContainersRagnarok_API_HostAddress}}/api/statistics
+Accept: application/json
+
+###
+
+### GET - Obtener todas las mitologías disponibles
+GET {{DevContainersRagnarok_API_HostAddress}}/api/mythologies
+Accept: application/json
+
+###

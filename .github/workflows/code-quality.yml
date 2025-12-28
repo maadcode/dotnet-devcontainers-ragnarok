@@ -1,0 +1,52 @@
+name: Code Quality CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-and-analyze:
+    name: Lint & Code Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+        include-prerelease: true
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build & Analyze (Roslyn)
+      run: dotnet build --no-restore --configuration Release /warnaserror
+    
+    - name: Format Check (EditorConfig)
+      run: |
+        dotnet format --verify-no-changes --verbosity diagnostic
+        # Falla si hay archivos sin formatear según .editorconfig
+    
+    - name: Run Tests
+      run: dotnet test --no-build --configuration Release --verbosity normal
+      
+    - name: Annotate Code
+      if: failure()
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const output = `### ⚠️ Code Quality Issues Found
+          
+          The build failed due to code quality violations.
+          Please review the logs and fix the issues.`;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: output
+          });

@@ -1,0 +1,214 @@
+# EditorConfig - Configuración de formato y calidad de código
+# Este archivo controla tanto el estilo visual como las reglas de Roslyn Analyzers
+root = true
+
+# ============================================
+# Configuración por defecto para todos los archivos
+# ============================================
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# ============================================
+# Archivos C# - Formato y Reglas de Calidad
+# ============================================
+[*.cs]
+# Indentación y formato
+indent_size = 4
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+# Preferencias de 'using'
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# Preferencias de código
+csharp_prefer_braces = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+csharp_style_namespace_declarations = block_scoped:suggestion
+csharp_style_prefer_method_group_conversion = true:suggestion
+csharp_style_prefer_top_level_statements = true:suggestion
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_constructors = false:none
+csharp_style_expression_bodied_operators = false:none
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_indexers = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_expression_bodied_lambdas = true:suggestion
+csharp_style_expression_bodied_local_functions = false:suggestion
+
+# Preferencias de 'var'
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# ============================================
+# Reglas de Calidad de Código (Roslyn Analyzers)
+# ============================================
+
+# Nivel de severidad por defecto para analizadores
+dotnet_analyzer_diagnostic.severity = warning
+
+# === Reglas de Nomenclatura ===
+
+# CA1707: Los identificadores no deben contener guiones bajos
+dotnet_diagnostic.CA1707.severity = warning
+
+# CA1715: Los identificadores deben tener el prefijo correcto
+dotnet_diagnostic.CA1715.severity = suggestion
+
+# CA1716: Los identificadores no deben coincidir con palabras clave
+dotnet_diagnostic.CA1716.severity = warning
+
+# === Reglas de Performance ===
+
+# CA1806: No ignorar resultados de métodos
+dotnet_diagnostic.CA1806.severity = warning
+
+# CA1822: Marcar miembros como static cuando sea posible
+dotnet_diagnostic.CA1822.severity = suggestion
+
+# CA1829: Usar Length/Count en lugar de Enumerable.Count()
+dotnet_diagnostic.CA1829.severity = warning
+
+# CA1830: Preferir StringBuilder.Append sobrecargado
+dotnet_diagnostic.CA1830.severity = suggestion
+
+# CA1831: Usar AsSpan en lugar de indexadores basados en rangos
+dotnet_diagnostic.CA1831.severity = suggestion
+
+# CA1854: Preferir IDictionary.TryGetValue
+dotnet_diagnostic.CA1854.severity = warning
+
+# CA1860: Evitar usar Enumerable.Any() para verificar si colección está vacía
+dotnet_diagnostic.CA1860.severity = warning
+
+# CA1861: Evitar arrays constantes como argumentos
+dotnet_diagnostic.CA1861.severity = suggestion
+
+# === Reglas de Seguridad ===
+
+# CA3075: Procesamiento DTD inseguro
+dotnet_diagnostic.CA3075.severity = error
+
+# CA5350: No usar algoritmos criptográficos débiles (SHA1)
+dotnet_diagnostic.CA5350.severity = error
+
+# CA5351: No usar algoritmos criptográficos rotos (MD5)
+dotnet_diagnostic.CA5351.severity = error
+
+# CA5359: No deshabilitar validación de certificados
+dotnet_diagnostic.CA5359.severity = error
+
+# CA5394: No usar Random inseguro
+dotnet_diagnostic.CA5394.severity = warning
+
+# === Reglas de Globalización ===
+
+# CA1304: Especificar CultureInfo
+dotnet_diagnostic.CA1304.severity = warning
+
+# CA1305: Especificar IFormatProvider
+dotnet_diagnostic.CA1305.severity = suggestion
+
+# CA1307: Especificar StringComparison para claridad
+dotnet_diagnostic.CA1307.severity = suggestion
+
+# CA1308: Normalizar cadenas a mayúsculas
+dotnet_diagnostic.CA1308.severity = suggestion
+
+# CA1310: Especificar StringComparison para corrección
+dotnet_diagnostic.CA1310.severity = warning
+
+# CA1311: Especificar una cultura o usar versión invariante
+dotnet_diagnostic.CA1311.severity = warning
+
+# === Reglas de Diseño ===
+
+# CA1062: Validar argumentos de métodos públicos
+dotnet_diagnostic.CA1062.severity = suggestion
+
+# CA1303: No pasar literales como parámetros localizados
+dotnet_diagnostic.CA1303.severity = none
+
+# CA2007: No esperar directamente una tarea (ConfigureAwait)
+dotnet_diagnostic.CA2007.severity = none
+
+# CA1848: Usar delegados de LoggerMessage para mejor performance
+dotnet_diagnostic.CA1848.severity = suggestion
+
+# === Reglas de Comparación de Strings ===
+
+# CA1862: Usar StringComparison para comparaciones insensibles a mayúsculas
+dotnet_diagnostic.CA1862.severity = warning
+
+# === Reglas de Estilo de Código (IDE) ===
+
+# IDE0001: Simplificar nombre
+dotnet_diagnostic.IDE0001.severity = warning
+
+# IDE0002: Simplificar acceso a miembro
+dotnet_diagnostic.IDE0002.severity = warning
+
+# IDE0003: Eliminar 'this' o 'Me'
+dotnet_diagnostic.IDE0003.severity = suggestion
+
+# IDE0005: Eliminar using innecesarios
+dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0008: Usar tipo explícito en lugar de 'var'
+dotnet_diagnostic.IDE0008.severity = none
+
+# IDE0011: Agregar llaves
+dotnet_diagnostic.IDE0011.severity = suggestion
+
+# IDE0055: Corregir formato
+dotnet_diagnostic.IDE0055.severity = warning
+
+# IDE0058: El valor de la expresión nunca se usa
+dotnet_diagnostic.IDE0058.severity = none
+
+# IDE0160: Convertir a namespace con ámbito de bloque
+dotnet_diagnostic.IDE0160.severity = suggestion
+
+# IDE0290: Usar constructor primario
+dotnet_diagnostic.IDE0290.severity = suggestion
+
+# IDE0300: Simplificar inicialización de colección
+dotnet_diagnostic.IDE0300.severity = suggestion
+
+# ============================================
+# Archivos JSON
+# ============================================
+[*.json]
+indent_size = 2
+
+# ============================================
+# Archivos YAML
+# ============================================
+[*.{yml,yaml}]
+indent_size = 2
+
+# ============================================
+# Archivos Markdown
+# ============================================
+[*.md]
+trim_trailing_whitespace = false
+
+# ============================================
+# Archivos de Script
+# ============================================
+[*.{sh,bash}]
+end_of_line = lf
+
+[*.{ps1,psm1}]
+end_of_line = crlf
