@@ -38,7 +38,7 @@ Para demostrar estas capacidades, se ha creado una **API RESTful con ASP.NET Cor
 ### Prerrequisitos
 
 - [Visual Studio Code](https://code.visualstudio.com/) - **Requerido** (el proyecto está optimizado para VS Code)
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Docker](https://www.docker.com/get-started) o [Podman](https://podman.io/) - Para ejecutar el DevContainer
 - [SQL Server](https://www.microsoft.com/sql-server) con una base de datos disponible
 
 ### Pasos de instalación
