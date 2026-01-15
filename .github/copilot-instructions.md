@@ -1,123 +1,142 @@
-# DevContainersRagnarok - AI Coding Instructions
+# Copilot Instructions - Ragnarok API
 
-## Project Overview
+## Project Architecture
 
-ASP.NET Core 8.0 Minimal API for managing Ragnarok tournament characters (humans vs gods from various mythologies). Uses Entity Framework Core with SQL Server, organized around two endpoint modules and explicit type conventions.
+**ASP.NET Core 8.0 Minimal API** with **Entity Framework Core** and **SQL Server**. This is a CRUD API for managing Ragnarok (mythology battle) characters with advanced query capabilities.
 
-**Project Goal**: Explore the full potential of modern VS Code development with DevContainers, MCP, Copilot instructions, custom agents, HTTP files, and Podman - all in a single cohesive project.
+### Key Components
+- [Program.cs](../src/DevContainersRagnarok.API/Program.cs): Entry point, DI configuration, endpoint mapping
+- [Endpoints/](../src/DevContainersRagnarok.API/Endpoints/): Extension methods for `WebApplication` that register route handlers
+  - `CharacterEndpoints.cs`: Basic CRUD (GET, POST, PUT, DELETE)
+  - `QueryEndpoints.cs`: Advanced queries (filter by side/mythology/round, search, winners)
+- [Data/RagnarokDbContext.cs](../src/DevContainersRagnarok.API/Data/RagnarokDbContext.cs): EF Core DbContext with seed data for 26 characters (humans vs gods)
+- [Models/](../src/DevContainersRagnarok.API/Models/): Plain entity classes
 
-## Architecture & Key Patterns
-
-### Modular Endpoint Registration
-Endpoints are split by purpose into static classes with extension methods:
-- **`CharacterEndpoints.cs`** → CRUD operations (tag: "CRUD")
-- **`QueryEndpoints.cs`** → Filters and searches (tag: "Consultas")
-
-Register in `Program.cs`:
+### Endpoint Organization Pattern
+Endpoints are organized as **static extension methods** on `WebApplication`:
 ```csharp
-app.MapCharacterEndpoints();
-app.MapQueryEndpoints();
+public static class CharacterEndpoints
+{
+    public static void MapCharacterEndpoints(this WebApplication app)
+    {
+        app.MapGet("/api/characters", async (RagnarokDbContext db) => { ... })
+            .WithName("GetAllCharacters")
+            .WithTags("CRUD");
+    }
+}
+```
+Then called in `Program.cs`: `app.MapCharacterEndpoints();`
+
+## Critical Developer Workflows
+
+### Running the API
+```bash
+cd src/DevContainersRagnarok.API
+dotnet run  # HTTP: 5148, HTTPS: 7116, Swagger: https://localhost:7116/swagger
 ```
 
-**Every endpoint MUST include** `.WithName("DescriptiveName")` and `.WithTags("CRUD|Consultas")` — see [api-documentation.instructions.md](.github/instructions/api-documentation.instructions.md).
+### Database Migrations
+```bash
+# Apply migrations (includes seed data for 26 characters)
+dotnet ef database update
 
-### Primary Constructor DbContext (C# 12)
-```csharp
-public class RagnarokDbContext(DbContextOptions<RagnarokDbContext> options) : DbContext(options)
+# Create new migration
+dotnet ef migrations add MigrationName
 ```
-Do NOT use traditional constructor syntax.
 
-### Fluent API Only (NO Data Annotations)
-All model configuration in `OnModelCreating` using Fluent API. See [entity-configuration.instructions.md](.github/instructions/entity-configuration.instructions.md).
+### Testing Endpoints
+Use `.http` files with REST Client extension (auto-installed in DevContainer):
+- Open [DevContainersRagnarok.API.http](../src/DevContainersRagnarok.API/DevContainersRagnarok.API.http)
+- Click "Send Request" above any `###` separator
+- Variable `@DevContainersRagnarok_API_HostAddress` is defined at top
 
-## Critical Domain Rules
+### DevContainer Setup
+Project uses DevContainer with pre-configured extensions and settings:
+- Auto-installs: C# DevKit, Copilot, REST Client, EditorConfig
+- Auto-restores NuGet packages on start (`postStartCommand`)
+- Ports 5148 (HTTP) and 7116 (HTTPS) forwarded automatically
 
-### Character Entity Constraints
-- **Side**: MUST be exactly `"Human"` or `"God"` (case-sensitive, as in seed data)
-- **PowerLevel**: Range 85-100 (humans typically 85-98, gods 95-100)
-- **Mythology**: Chinese, Biblical, Japanese, British, Serbian, Greek, Norse, Hindu, Buddhist, etc.
-- **Name**: Required, max 100 chars
-- **Description**: Spanish language (project convention)
+## Project-Specific Conventions
 
-### String Comparison Pattern
-Always use `StringComparison.CurrentCultureIgnoreCase` for user-facing filters:
+### Entity Configuration: Fluent API ONLY
+**Never use Data Annotations** (`[Required]`, `[MaxLength]`, etc.). All entity configuration goes in `OnModelCreating`:
+```csharp
+modelBuilder.Entity<Character>(entity =>
+{
+    entity.HasKey(e => e.Id);
+    entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+    entity.Property(e => e.Mythology).IsRequired().HasMaxLength(50);
+});
+```
+Use `required` keyword for non-nullable properties in model classes:
+```csharp
+public required string Name { get; set; }  // Compile-time check
+public string? Title { get; set; }          // Nullable optional field
+```
+
+### Endpoint Naming & Tagging
+Every endpoint **must** include:
+- `.WithName("DescriptiveActionName")` - PascalCase, action-based (e.g., `GetCharactersBySide`)
+- `.WithTags("Category")` - Use `"CRUD"` for basic operations, `"Consultas"` for queries/filters
+
+❌ Avoid generic names like `"Get"`, `"Endpoint1"`, `"CharacterData"`
+
+### Query Pattern for Case-Insensitive Filters
+Use `StringComparison.CurrentCultureIgnoreCase` for string filters:
 ```csharp
 .Where(c => c.Side.Equals(side, StringComparison.CurrentCultureIgnoreCase))
 ```
 
-### Explicit Types (No `var` in endpoints)
+### Result Types
+- Success with data: `Results.Ok(data)`
+- Not found: `Results.NotFound()`
+- Created: `Results.Created($"/api/characters/{id}", entity)`
+- Delete success: `Results.NoContent()`
+
+### Primary Constructor Pattern (C# 12)
+DbContext uses primary constructor:
 ```csharp
-// ✅ Correct
-List<Character> characters = await db.Characters.ToListAsync();
-Character? character = await db.Characters.FindAsync(id);
-
-// ❌ Wrong
-var characters = await db.Characters.ToListAsync();
+public class RagnarokDbContext(DbContextOptions<RagnarokDbContext> options) : DbContext(options)
 ```
 
-### Results Pattern
-Use `Results.*` static methods consistently:
-- `Results.Ok(data)` for 200
-- `Results.Created($"/api/characters/{id}", data)` for 201
-- `Results.NotFound()` for 404
-- `Results.NoContent()` for 204
+## Testing Standards
 
-Check for empty results: `characters.Count != 0 ? Results.Ok(characters) : Results.NotFound()`
+Tests follow strict conventions (see `.github/instructions/testing-standards.instructions.md`):
+- Naming: `[Method]_[Behavior]_[ExpectedResult]` (e.g., `CreateCharacter_WithValidData_ReturnsCreatedResult`)
+- Structure: 3A pattern (Arrange, Act, Assert) with blank line separators
+- Assertions: Use FluentAssertions (`.Should()`) exclusively
+- One primary assertion per test
+- Must reference corresponding Gherkin scenario (see `gherkin-format.instructions.md`)
 
-## Developer Workflows
+## Code Quality & Formatting
 
-### Database Migrations
-```bash
-cd src/DevContainersRagnarok.API
-dotnet ef migrations add MigrationName
-dotnet ef database update
+EditorConfig enforces:
+- **Indent**: 4 spaces
+- **Using directives**: Outside namespace (enforced as warning)
+- **Braces**: New line before open brace (`csharp_new_line_before_open_brace = all`)
+- **Null checks**: Prefer pattern matching (`character is not null`)
+
+Run formatters: `dotnet format` or save file (format-on-save enabled in DevContainer)
+
+## Integration Points
+
+### Database Connection
+Connection string in [appsettings.Development.json](../src/DevContainersRagnarok.API/appsettings.Development.json):
+```json
+"ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=RagnarokDB;Integrated Security=true;TrustServerCertificate=true;"
+}
 ```
 
-**Migration naming**: Use PascalCase descriptive names (e.g., `AddWeaponProperty`, NOT `Migration1`).
+### Swagger/OpenAPI
+Auto-configured in development mode. Access at `/swagger` endpoint after running the API.
 
-**Seed data IDs**: Continue sequence from 16+ (see `RagnarokDbContext.OnModelCreating`). New characters must follow Side/PowerLevel constraints.
+## File-Specific Instruction System
 
-### Testing
-See [testing-conventions.instructions.md](.github/instructions/testing-conventions.instructions.md):
-- Test naming: `[Method]_[Behavior]_[ExpectedResult]`
-- Structure: 3A pattern (Arrange, Act, Assert) with NO code comments
-- Frameworks: xUnit + FluentAssertions + WebApplicationFactory
+Context-aware instructions apply automatically based on file patterns:
+- `**/Endpoints/*.cs` → [api-documentation.instructions.md](./instructions/api-documentation.instructions.md)
+- `**/Data/*DbContext.cs`, `**/Models/*.cs` → [entity-configuration.instructions.md](./instructions/entity-configuration.instructions.md)
+- `**/*Tests.cs` → [testing-standards.instructions.md](./instructions/testing-standards.instructions.md)
+- `**/*.feature` → [gherkin-format.instructions.md](./instructions/gherkin-format.instructions.md)
 
-### HTTP Testing
-Use `DevContainersRagnarok.API.http` file. Variable: `@DevContainersRagnarok_API_HostAddress = http://localhost:5148`
-
-## Specialized Agents & Prompts
-
-### When to Delegate
-- **Testing** → Use `@Testing` agent or `#file:test-endpoint.prompt.md`
-- **User Stories** → Use `@Analista` agent or `#file:create-user-story.prompt.md` (Gherkin criteria)
-- **Documentation** → Use `@Documentador` agent or `#file:document-feature.prompt.md` (Confluence + Mermaid)
-- **New Endpoints** → `#file:create-endpoint.prompt.md` generates full boilerplate
-- **Seed Data** → `#file:add-seed-character.prompt.md` validates constraints
-
-See [.github/agents/](.github/agents/) for agent definitions and [.github/prompts/](.github/prompts/) for reusable templates.
-
-## Context-Aware Instructions
-
-When working on files matching these patterns, additional rules apply automatically:
-- `**/*Tests.cs` → [testing-conventions.instructions.md](.github/instructions/testing-conventions.instructions.md)
-- `**/Endpoints/*.cs` → [api-documentation.instructions.md](.github/instructions/api-documentation.instructions.md)
-- `**/Data/*DbContext.cs, **/Models/*.cs` → [entity-configuration.instructions.md](.github/instructions/entity-configuration.instructions.md)
-- `**/*.feature, **/*AcceptanceCriteria.md` → [gherkin-format.instructions.md](.github/instructions/gherkin-format.instructions.md)
-
-## What Makes This Codebase Different
-
-1. **Two-file endpoint pattern** (not one file per entity) — maintains simplicity while grouping by intent
-2. **Case-sensitive Side field** — matches seed data exactly; user input is case-insensitive
-3. **Spanish descriptions** — project convention for narrative content
-4. **Explicit types everywhere** — enhances readability over terse `var`
-5. **Primary constructors** — leverages C# 12 syntax throughout
-6. **Ragnarok domain** — PowerLevel ranges and mythology types are project-specific, not generic fantasy
-
-## Quick Reference
-
-- **Run API**: `dotnet run --project src/DevContainersRagnarok.API`
-- **Swagger UI**: `https://localhost:5148/swagger`
-- **Connection String**: `appsettings.Development.json` (gitignored, use Integrated Security)
-- **Seed Data**: 16+ characters already in `OnModelCreating` (Lu Bu, Adam, Thor, Zeus, etc.)
-- **Target Framework**: .NET 8.0 (not .NET 10.0 despite folder presence)
+Always read the relevant instruction file before modifying code in these areas.

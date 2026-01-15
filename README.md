@@ -27,11 +27,10 @@ Para demostrar estas capacidades, se ha creado una **API RESTful con ASP.NET Cor
 
 ## 🛠️ Tecnologías Utilizadas
 
-- **ASP.NET Core 8.0** - Framework para Minimal APIs
-- **Entity Framework Core 8.0.11** - ORM para acceso a datos
-- **SQL Server** - Sistema de gestión de base de datos
-- **Swashbuckle.AspNetCore 6.5.0** - Generación de documentación OpenAPI/Swagger
-- **C# 12.0** - Lenguaje de programación con nullable reference types
+- **ASP.NET Core 8.0**
+- **Entity Framework Core 8.0.11**
+- **SQL Server**
+- **C# 12.0**
 
 ## 📦 Instalación y Configuración
 
@@ -70,6 +69,8 @@ Configura tu conexión a SQL Server en `src/DevContainersRagnarok.API/appsetting
 
 4. **Aplicar migraciones**
 
+La migración ya incluye datos de prueba.
+
 ```bash
 cd src/DevContainersRagnarok.API
 dotnet ef database update
@@ -85,8 +86,6 @@ La API estará disponible en:
 - **HTTP**: `http://localhost:5148`
 - **HTTPS**: `https://localhost:7116`
 - **Swagger UI**: `https://localhost:7116/swagger`
-
-
 
 ## 🧪 Pruebas y Documentación
 
@@ -114,12 +113,12 @@ dotnet-devcontainers-ragnarok/
 ├── .devcontainer/
 │   └── devcontainer.json                 # Configuración del Dev Container
 ├── .github/
-│   ├── agents/                           # Agentes personalizados (Testing, Analista, Documentador)
+│   ├── agents/                           # Agentes personalizados
 │   ├── instructions/                     # Instrucciones contextuales por tipo de archivo
 │   ├── prompts/                          # Plantillas reutilizables de prompts
 │   ├── copilot-instructions.md           # Instrucciones principales de Copilot
 │   └── dependabot.yml                    # Configuración de Dependabot
-├── .vscode/                              # Configuraciones de VS Code (si existen)
+├── .vscode/                              # Configuraciones de VS Code
 ├── src/
 │   └── DevContainersRagnarok.API/
 │       ├── Data/
@@ -134,13 +133,9 @@ dotnet-devcontainers-ragnarok/
 │       └── Program.cs                    # Punto de entrada
 ├── .editorconfig                         # Configuración de formato y análisis de código
 ├── .gitignore
-├── DevContainersRagnarok.sln             # Solución de Visual Studio
-└── README.md                             # Este archivo
+├── DevContainersRagnarok.sln             
+└── README.md                             
 ```
-
-## 🌱 Seed Data
-
-La base de datos viene precargada con **16 personajes** de diversas mitologías que participan en el torneo Ragnarok. Los personajes se definen en el método `OnModelCreating` del archivo `Data/RagnarokDbContext.cs`.
 
 ## 🤝 Contribuciones
 
@@ -149,7 +144,3 @@ Las contribuciones son bienvenidas siguiendo el flujo estándar de GitHub (fork,
 ## 📄 Licencia
 
 Este proyecto es de código abierto y está disponible bajo la Licencia MIT.
-
----
-
-⚡ **Desarrollado con ASP.NET Core 8.0 Minimal API** ⚡
